@@ -8,7 +8,7 @@ Diff-TMCA is a non-parametric diffusion-based adversarial attack framework that 
 
 We further propose Diff-TMCA-EM, which employs multi-surrogate collaborative guidance and semantic spatial masking.
 
-<img src="./Diff-TMCA_overview.pdf" width="95%"/>
+<img src="./Diff-TMCA_overview.pdf" width="90%"/>
 
 ## Dataset
 
