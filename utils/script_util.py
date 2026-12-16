@@ -1,22 +1,6 @@
 import argparse
-import inspect
 
-# from . import attack_gaussian_diffusion_eps as gd
 from .respace import (
-    SpacedDiffusion_AdvAD,
-    SpacedDiffusion_AdvAD_X,
-    SpacedDiffusion_AdvAD_Lookahead,
-    SpacedDiffusion_AdvAD_Finall,
-    SpacedDiffusion_AdvAD_SLIC,
-    SpacedDiffusion_AdvAD_Lookahead_DI,
-    SpacedDiffusion_AdvAD_RL_LD,
-    SpacedDiffusion_AdvAD_RLinT_LD,
-    SpacedDiffusion_AdvAD_Sparse_Ens,
-    SpacedDiffusion_AdvAD_Lookahead_DI_SLIC,
-    SpacedDiffusion_AdvAD_LD_Sparse,
-    SpacedDiffusion_AdvAD_Sparse_Ens_LD,
-    SpacedDiffusion_AdvAD_LD_DCR_Mask,
-    SpacedDiffusion_AdvAD_Lookahead_DI_Ens_SLIC_InGrad,
     SpacedDiffusion_Diff_TMCA,
     SpacedDiffusion_Diff_TMCA_EM,
     space_timesteps,
@@ -120,107 +104,17 @@ def create_gaussian_diffusion(
     rescale_learned_sigmas=False,
     timestep_respacing="",
 ):
-    assert attack_method is not None
-
-    if attack_method=="AdvAD":
-        from attacks import AdvAD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD
-    elif attack_method=="AdvAD-X":
-        from attacks import AdvAD_X as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_X
-    elif attack_method=="AdvAD-Lookahead":
-        from attacks import AdvAD_lookahead as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead
-    elif attack_method=="AdvAD-Finall":
-        from attacks import AdvAD_finall as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Finall
-    elif attack_method=="AdvAD-SLIC":
-        from attacks import AdvAD_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_SLIC
-    elif attack_method=="AdvAD-Lookahead-DI":
-        from attacks import AdvAD_Lookahead_DI as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI
-    elif attack_method=="AdvAD-RL-LD":
-        from attacks import AdvAD_RL_LD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_RL_LD
-    elif attack_method=="AdvAD-RLinT-LD":
-        from attacks import AdvAD_RLinT_LD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_RLinT_LD
-    elif attack_method=="AdvAD-RLinT-LD-Ensemble":
-        from attacks import AdvAD_RLinT_LD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_RLinT_LD
-    elif attack_method=="AdvAD-LD":
-        from attacks import AdvAD_Lookahead_DI as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI
-    elif attack_method=="AdvAD-LD-Ens":
-        from attacks import AdvAD_Lookahead_DI as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI
-    elif attack_method=="AdvAD-Ens":
-        from attacks import AdvAD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD
-    elif attack_method=="AdvAD-Sparse-Ens":
-        from attacks import AdvAD_Sparse_Ens as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Sparse_Ens
-    elif attack_method=="AdvAD-SVRG":
-        from attacks import AdvAD_Sparse_Ens as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Sparse_Ens
-    elif attack_method=="AdvAD-r-SVRG":
-        from attacks import AdvAD_Sparse_Ens as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Sparse_Ens
-    elif attack_method=="AdvAD-LD-Ens-SLIC":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-Ens-GradCAM":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-Sparse":
-        from attacks import AdvAD_Lookahead_DI_Sparse as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_Sparse
-    elif attack_method=="AdvAD-LD-DCR":
-        from attacks import AdvAD_Lookahead_DI as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI
-    elif attack_method=="AdvAD-Sparse-Ens-LD":
-        from attacks import AdvAD_Sparse_Ens_LD as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Sparse_Ens_LD
-    elif attack_method=="AdvAD-LD-DCR-Mask-pixel":
-        from attacks import AdvAD_LD_DCR_Mask as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_DCR_Mask
-    elif attack_method=="AdvAD-LD-DCR-Mask-block":
-        from attacks import AdvAD_LD_DCR_Mask as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_DCR_Mask
-    elif attack_method=="AdvAD-LD-DCR-Mask-joint":
-        from attacks import AdvAD_LD_DCR_Mask as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_DCR_Mask
-    elif attack_method=="AdvAD-LD-DCR-Mask-none":
-        from attacks import AdvAD_LD_DCR_Mask as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_DCR_Mask
-    elif attack_method=="AdvAD-LD-Ens-Mask-none":
-        from attacks import AdvAD_LD_DCR_Mask as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_LD_DCR_Mask
-    elif attack_method=="AdvAD-LD-DCR-Ens-SLIC":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-DCR-SLIC":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-DCR-Ens-SLIC-GradCAM":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-DCR-SLIC-GradCAM":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method == "AdvAD-LD-Ens-SLIC-GradCAM":
-        from attacks import AdvAD_Lookahead_DI_SLIC as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_SLIC
-    elif attack_method=="AdvAD-LD-Ens-SLIC-InGrad":
-        from attacks import AdvAD_Lookahead_DI_Ens_SLIC_InGrad as gd
-        SpacedDiffusion = SpacedDiffusion_AdvAD_Lookahead_DI_Ens_SLIC_InGrad
-    elif attack_method=="Diff-TMCA":
+    if attack_method == "Diff-TMCA":
         from attacks import Diff_TMCA as gd
         SpacedDiffusion = SpacedDiffusion_Diff_TMCA
-    elif attack_method=="Diff-TMCA-EM":
+    elif attack_method == "Diff-TMCA-EM":
         from attacks import Diff_TMCA_EM as gd
         SpacedDiffusion = SpacedDiffusion_Diff_TMCA_EM
+    else:
+        raise ValueError(
+            f"Unsupported attack_method: {attack_method!r}. "
+            "Supported methods: Diff-TMCA, Diff-TMCA-EM."
+        )
 
     betas = gd.get_named_beta_schedule(noise_schedule, steps)
     if use_kl:
